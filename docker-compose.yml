@@ -1,0 +1,54 @@
+services:
+  postgres:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: thadayam
+      POSTGRES_PASSWORD: thadayam_dev_password
+      POSTGRES_DB: thadayam
+    ports:
+      - "5432:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U thadayam"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+
+  test-ecommerce:
+    build:
+      context: .
+      dockerfile: backend/Dockerfile
+    command: ["uvicorn", "test_ecommerce_sites.server:app", "--host", "0.0.0.0", "--port", "8100"]
+    ports:
+      - "8100:8100"
+
+  backend:
+    build:
+      context: .
+      dockerfile: backend/Dockerfile
+    environment:
+      DATABASE_URL: postgresql+psycopg://thadayam:thadayam_dev_password@postgres:5432/thadayam
+      TEST_SITES_BASE_URL: http://test-ecommerce:8100
+      ALLOWED_ECOMMERCE_DOMAINS: 127.0.0.1,localhost,test-ecommerce
+      ALLOW_THIRD_PARTY_AI: "false"
+      CORS_ORIGINS: http://localhost:5173,http://localhost:3000
+    ports:
+      - "8000:8000"
+    depends_on:
+      postgres:
+        condition: service_healthy
+      test-ecommerce:
+        condition: service_started
+
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+    ports:
+      - "5173:80"
+    depends_on:
+      - backend
+
+volumes:
+  pgdata:

@@ -1,0 +1,46 @@
+services:
+  - type: web
+    name: thadayam-ai-backend
+    runtime: docker
+    dockerfilePath: ./backend/Dockerfile
+    dockerContext: .
+    plan: free
+    healthCheckPath: /health
+    envVars:
+      - key: ENVIRONMENT
+        value: production
+      - key: DEBUG
+        value: "false"
+      - key: SEED_DEMO_DATA
+        value: "false"
+      - key: ALLOW_THIRD_PARTY_AI
+        value: "false"
+      - key: CORS_ORIGINS
+        value: https://thadayam-ai.vercel.app
+      - key: ALLOWED_ECOMMERCE_DOMAINS
+        value: 127.0.0.1,localhost,thadayam-ai-ecommerce.onrender.com
+      - key: JWT_SECRET_KEY
+        generateValue: true
+      - key: ENCRYPTION_MASTER_KEY
+        generateValue: true
+      - key: TELEGRAM_BOT_TOKEN
+        sync: false
+      - key: DATABASE_URL
+        fromDatabase:
+          name: thadayam-ai-db
+          property: connectionString
+
+  - type: web
+    name: thadayam-ai-ecommerce
+    runtime: docker
+    dockerfilePath: ./backend/Dockerfile
+    dockerContext: .
+    plan: free
+    dockerCommand: sh -c "uvicorn test_ecommerce_sites.server:app --app-dir /app --host 0.0.0.0 --port ${PORT:-8100}"
+    healthCheckPath: /health
+
+databases:
+  - name: thadayam-ai-db
+    plan: free
+    databaseName: thadayam
+    user: thadayam

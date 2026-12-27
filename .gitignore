@@ -1,0 +1,22 @@
+# Secrets & Local Env
+.env
+.env.local
+frontend/.env.local
+
+# Python
+__pycache__/
+*.pyc
+backend/.venv/
+.pytest_cache/
+
+# Local SQLite & generated exports/screenshots
+backend/data/
+*.db
+*.db-shm
+*.db-wal
+
+# Node / Build
+frontend/node_modules/
+frontend/dist/
+frontend/.vercel/
+.vercel/
