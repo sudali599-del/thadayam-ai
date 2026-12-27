@@ -33,10 +33,9 @@ services:
   - type: web
     name: thadayam-ai-ecommerce
     runtime: docker
-    dockerfilePath: ./backend/Dockerfile
+    dockerfilePath: ./test_ecommerce_sites/Dockerfile
     dockerContext: .
     plan: free
-    dockerCommand: sh -c "uvicorn test_ecommerce_sites.server:app --app-dir /app --host 0.0.0.0 --port ${PORT:-8100}"
     healthCheckPath: /health
 
 databases:
