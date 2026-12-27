@@ -113,6 +113,7 @@ def seed_database(db: Session) -> None:
 
     from app.core.config import get_settings
     if not get_settings().seed_demo_data:
+        db.commit()
         return
 
     # --- Fictional Demo Case 1: Job-Scam Scenario (Team Yaazhi Techies proposal) ---
